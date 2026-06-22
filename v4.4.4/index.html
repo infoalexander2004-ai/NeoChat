@@ -9,6 +9,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NeoChat - ваш защищённый мессенджер</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="/img/logo.jpg">
+    <link rel="shortcut icon" type="image/jpeg" href="/img/logo.jpg">
     <!-- PWA -->
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#17212b">
@@ -44,8 +47,8 @@
                 <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-amber-500 to-transparent"></div>
                 
                 <!-- Иконка с контейнером -->
-                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-600/10 mx-auto mb-6 flex items-center justify-center relative">
-                    <i class="fa-solid fa-shield-halved text-4xl text-amber-400"></i>
+                <div class="w-24 h-24 rounded-2xl mx-auto mb-6 flex items-center justify-center relative overflow-hidden ring-2 ring-amber-500/20 shadow-lg">
+                    <img src="/img/logo.jpg" alt="NeoChat" class="w-full h-full object-cover">
                 </div>
 
                 <!-- Заголовок -->
@@ -342,6 +345,7 @@
                     <button id="btn-back-to-sidebar" class="text-gray-400 hover:text-white transition mr-1 w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center shrink-0">
                         <i class="fa-solid fa-arrow-left text-base"></i>
                     </button>
+                    <div id="header-avatar" class="w-9 h-9 rounded-full shrink-0 hidden"></div>
                     <div class="min-w-0">
                         <div class="flex items-center">
                             <h3 class="font-bold text-sm truncate" id="active-chat-title">Чат</h3>
@@ -468,6 +472,8 @@
             </div>
             <div class="p-6 flex flex-col items-center border-b border-[#101921] tg-border shrink-0">
                 <div id="info-avatar" class="w-20 h-20 rounded-full bg-[#5288c1] flex items-center justify-center text-3xl font-bold text-white mb-3 shadow-lg">-</div>
+                <button id="btn-change-chat-photo" class="hidden text-[10px] text-sky-400 hover:text-sky-300 -mt-2 mb-2 transition" onclick="document.getElementById('channel-avatar-input').click()"><i class="fa-solid fa-camera mr-1"></i>Сменить фото</button>
+                <input type="file" accept="image/*" id="channel-avatar-input" class="hidden" data-channel-avatar-upload>
                 <h4 id="info-title" class="font-bold text-base text-center truncate w-full flex items-center justify-center">-</h4>
                 <p id="info-status" class="text-xs text-green-400 mt-1">-</p>
             </div>
@@ -720,9 +726,18 @@
                             <div class="flex-1 min-w-0 border-b border-[#24303f] py-2.5 ml-1 flex items-center justify-between">
                                 <div>
                                     <label class="block text-[10px] text-[#7f91a4]">Личный канал</label>
-                                    <span class="text-sm text-white">Не указан</span>
+                                    <span class="text-sm text-white" id="settings-personal-channel">Не указан</span>
                                 </div>
-                                <button class="text-sm text-[#5288c1] font-semibold hover:text-[#6a9fd4]">Добавить</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center bg-[#202b36]/40 rounded-lg px-3">
+                            <i class="fa-solid fa-wallet text-[#7f91a4] w-8 text-center"></i>
+                            <div class="flex-1 min-w-0 py-2.5 ml-1 flex items-center justify-between">
+                                <div>
+                                    <label class="block text-[10px] text-[#7f91a4]">Баланс</label>
+                                    <span class="text-sm text-emerald-400 font-bold" id="settings-balance">0 ₽</span>
+                                </div>
+                                <span class="text-xs text-gray-500">Пополнение через поддержку</span>
                             </div>
                         </div>
                         <div id="premium-settings-fields" class="hidden">
@@ -1055,6 +1070,27 @@
             </div>
 
             <button id="btn-activate-premium" class="w-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-bold py-2.5 rounded shadow-lg transition">Активировать NeoChat+</button>
+        </div>
+    </div>
+
+    <!-- Модалка обрезки аватара -->
+    <div id="avatar-crop-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+        <div class="bg-[#17212b] border border-sky-800/40 rounded-xl w-full max-w-sm shadow-2xl relative text-white animate-fade-in overflow-hidden">
+            <div class="px-4 py-3 border-b border-gray-700/50 flex justify-between items-center">
+                <h3 class="text-sm font-bold"><i class="fa-solid fa-crop text-sky-400 mr-2"></i>Обрезка аватара</h3>
+                <button onclick="document.getElementById('avatar-crop-modal').classList.add('hidden')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 text-center">
+                <div class="relative w-56 h-56 mx-auto rounded-full overflow-hidden bg-[#101921] cursor-move" id="crop-container">
+                    <img id="crop-image" class="absolute w-full h-full object-cover" style="top:0;left:0;" draggable="false">
+                </div>
+                <p class="text-[10px] text-gray-400 mt-2">Перетащите изображение для позиционирования</p>
+                <p class="text-[10px] text-gray-500">Аватар будет квадратным 256×256</p>
+            </div>
+            <div class="px-4 py-3 bg-[#202b36] border-t border-[#101921] flex space-x-2 justify-end">
+                <button onclick="document.getElementById('avatar-crop-modal').classList.add('hidden')" class="px-4 py-2 bg-gray-600 hover:bg-gray-500 rounded text-xs font-bold transition">Отмена</button>
+                <button id="btn-crop-confirm" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 rounded text-xs font-bold transition"><i class="fa-solid fa-check mr-1"></i>Сохранить</button>
+            </div>
         </div>
     </div>
 
@@ -1642,8 +1678,24 @@
                             <input type="text" id="interact-username" class="w-full bg-[#24303f] border border-gray-700 rounded px-2 py-1 text-white focus:outline-none" placeholder="username">
                         </div>
                         <div>
+                            <label class="block text-[10px] text-gray-400 mb-1">Email</label>
+                            <input type="email" id="interact-email" class="w-full bg-[#24303f] border border-gray-700 rounded px-2 py-1 text-white focus:outline-none" placeholder="email@example.com">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-gray-400 mb-1">Телефон</label>
+                            <input type="text" id="interact-phone" class="w-full bg-[#24303f] border border-gray-700 rounded px-2 py-1 text-white focus:outline-none" placeholder="+7 (999) 123-45-67">
+                        </div>
+                        <div>
                             <label class="block text-[10px] text-gray-400 mb-1">О себе (Bio)</label>
                             <textarea id="interact-bio" class="w-full bg-[#24303f] border border-gray-700 rounded px-2 py-1 text-white focus:outline-none resize-none" rows="2" placeholder="О себе"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-gray-400 mb-1">Личный канал (ссылка или ID)</label>
+                            <input type="text" id="interact-channel" class="w-full bg-[#24303f] border border-gray-700 rounded px-2 py-1 text-white focus:outline-none" placeholder="https://t.me/... или @channel">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-gray-400 mb-1">Баланс (₽)</label>
+                            <input type="number" id="interact-balance" class="w-full bg-[#24303f] border border-gray-700 rounded px-2 py-1 text-white focus:outline-none" placeholder="0" min="0" step="1">
                         </div>
                     </div>
                 </div>
@@ -2472,18 +2524,35 @@
                 if (!selected) { showToast("Выберите тариф", "error"); return; }
                 const tarif = selected.value;
                 let days = 30;
-                if (tarif === 'year') days = 365;
-                else if (tarif === 'two-years') days = 730;
-                const premiumUntil = new Date(Date.now() + days * 86400000);
+                let price = 229;
+                if (tarif === 'year') { days = 365; price = 2499; }
+                else if (tarif === 'two-years') { days = 730; price = 3500; }
+                const userSnap = await getDoc(doc(db, "users", currentUser.uid));
+                const userData = userSnap.data();
+                const balance = userData?.balance ?? 0;
+                if (balance < price) {
+                    showToast(`Недостаточно средств. Нужно: ${price} ₽, на балансе: ${balance} ₽. Пополните через поддержку.`, "error");
+                    return;
+                }
+                let premiumUntil;
+                const existingUntil = userData.premiumUntil?.seconds
+                    ? new Date(userData.premiumUntil.seconds * 1000)
+                    : userData.premiumUntil instanceof Date ? userData.premiumUntil : null;
+                if (existingUntil && existingUntil.getTime() > Date.now()) {
+                    premiumUntil = new Date(existingUntil.getTime() + days * 86400000);
+                } else {
+                    premiumUntil = new Date(Date.now() + days * 86400000);
+                }
                 showToast("Активация NeoChat+...");
                 await updateDoc(doc(db, "users", currentUser.uid), {
                     isPremium: true,
-                    premiumSince: serverTimestamp(),
-                    premiumUntil: premiumUntil
+                    premiumSince: userData.premiumSince || serverTimestamp(),
+                    premiumUntil: premiumUntil,
+                    balance: balance - price
                 });
                 document.getElementById('premium-modal').classList.add('hidden');
                 const d = premiumUntil.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-                showToast(`NeoChat+ активирован! Действует до ${d}`, "success");
+                showToast(`NeoChat+ продлён! Действует до ${d}. Списано: ${price} ₽`, "success");
             } catch(e) {
                 showToast("Ошибка активации: " + e.message, "error");
             }
@@ -3176,16 +3245,20 @@
                 let deptBadgesHTML = '';
                 userDepts.forEach(d => { if (deptNames[d]) deptBadgesHTML += `<span class="bg-emerald-700/60 text-white text-[8px] px-1 py-0.5 rounded font-bold mr-0.5">${deptNames[d]}</span>`; });
 
-                el.innerHTML = `
-                    <div class="flex-1 min-w-0 pr-2">
-                        <p class="font-bold text-white flex items-center truncate">${escapeHTML(usr.displayName || 'Пользователь')} ${verifyBadge} ${isPremium} ${isBanned}</p>
-                        <p class="text-[10px] text-gray-400 truncate">${usr.email}</p>
-                        <div class="flex flex-wrap gap-0.5 mt-0.5">${roleBadgesHTML}${deptBadgesHTML}</div>
-                    </div>
-                    <div class="flex space-x-1 shrink-0 items-center flex-wrap gap-1">
-                        <button onclick="window.openUserInteractModal('${usr.uid}')" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded text-[11px] font-bold"><i class="fa-solid fa-people-arrows mr-1"></i>Взаимодействие</button>
-                    </div>
+                const avatarWrap = document.createElement('div');
+                avatarWrap.className = 'w-8 h-8 shrink-0';
+                renderAvatar(avatarWrap, usr.photoURL, usr.displayName, 'w-8 h-8');
+                const infoWrap = document.createElement('div');
+                infoWrap.className = 'flex-1 min-w-0 pr-2';
+                infoWrap.innerHTML = `
+                    <p class="font-bold text-white flex items-center truncate">${escapeHTML(usr.displayName || 'Пользователь')} ${verifyBadge} ${isPremium} ${isBanned}</p>
+                    <p class="text-[10px] text-gray-400 truncate">${usr.email}</p>
+                    <div class="flex flex-wrap gap-0.5 mt-0.5">${roleBadgesHTML}${deptBadgesHTML}</div>
                 `;
+                const btnWrap = document.createElement('div');
+                btnWrap.className = 'flex space-x-1 shrink-0 items-center flex-wrap gap-1';
+                btnWrap.innerHTML = `<button onclick="window.openUserInteractModal('${usr.uid}')" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded text-[11px] font-bold"><i class="fa-solid fa-people-arrows mr-1"></i>Взаимодействие</button>`;
+                el.append(avatarWrap, infoWrap, btnWrap);
                 listContainer.appendChild(el);
             });
 
@@ -3499,7 +3572,11 @@
             // Поля профиля
             document.getElementById('interact-name').value = userData.displayName || '';
             document.getElementById('interact-username').value = userData.username || '';
+            document.getElementById('interact-email').value = userData.email || '';
+            document.getElementById('interact-phone').value = userData.phone || '';
             document.getElementById('interact-bio').value = userData.bio || '';
+            document.getElementById('interact-channel').value = userData.personalChannel || '';
+            document.getElementById('interact-balance').value = userData.balance ?? 0;
 
             // Определить уровень текущего админа
             const me = usersMap[currentUser.uid] || {};
@@ -3652,7 +3729,11 @@
 
                 const profileName = document.getElementById('interact-name').value.trim();
                 const profileUsername = document.getElementById('interact-username').value.trim().replace(/^@/, "");
+                const profileEmail = document.getElementById('interact-email').value.trim();
+                const profilePhone = document.getElementById('interact-phone').value.trim();
                 const profileBio = document.getElementById('interact-bio').value.trim();
+                const profileChannel = document.getElementById('interact-channel').value.trim();
+                const profileBalance = Math.max(0, Math.floor(parseFloat(document.getElementById('interact-balance').value)) || 0);
 
                 await updateDoc(doc(db, "users", interactTargetUid), {
                     roles: roles,
@@ -3669,14 +3750,18 @@
                     freezeUntil: isFrozen ? freezeUntil : '',
                     displayName: profileName,
                     username: profileUsername,
-                    bio: profileBio
+                    email: profileEmail,
+                    phone: profilePhone,
+                    bio: profileBio,
+                    personalChannel: profileChannel,
+                    balance: profileBalance
                 });
                 document.getElementById('account-restrictions-panel').classList.add('hidden');
                 document.getElementById('admin-interact-modal').classList.add('hidden');
                 showToast("Данные пользователя успешно обновлены!", "success");
                 const premiumUntilVal = isPremium ? new Date(Date.now() + 30 * 86400000).toLocaleDateString('ru-RU') : '—';
                 await writeAdminLog("USER_INTERACT", interactTargetUid, usersMap[interactTargetUid]?.displayName || "Пользователь",
-                    `Premium:${isPremium} (до ${premiumUntilVal}), Бан:${isBanned}, Мороз:${isFrozen}, Вериф:${isVerified}, Мажор:${isMajor}, Профиль:${profileName}, Роли:[${roles.join(', ')}], Отделы:[${depts.join(', ')}]`);
+                    `Premium:${isPremium} (до ${premiumUntilVal}), Бан:${isBanned}, Мороз:${isFrozen}, Вериф:${isVerified}, Мажор:${isMajor}, Баланс:${profileBalance}₽, Профиль:${profileName}, Email:${profileEmail}, Тел:${profilePhone}, Канал:${profileChannel}, Роли:[${roles.join(', ')}], Отделы:[${depts.join(', ')}]`);
             } catch(e) {
                 showToast(e.message, "error");
             }
@@ -3876,11 +3961,26 @@
                     document.getElementById('info-details-box-username').classList.remove('hidden');
                 }
                 if (activeChatData.type === "group") {
-                    infoAvatar.innerHTML = `<div class="w-full h-full rounded-full bg-emerald-600 flex items-center justify-center text-white"><i class="fa-solid fa-users text-3xl"></i></div>`;
+                    if (activeChatData.photoURL) {
+                        infoAvatar.innerHTML = `<img class="w-full h-full rounded-full object-cover" src="${activeChatData.photoURL}" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="w-full h-full rounded-full bg-emerald-600 flex items-center justify-center text-white" style="display:none"><i class="fa-solid fa-users text-3xl"></i></div>`;
+                    } else {
+                        infoAvatar.innerHTML = `<div class="w-full h-full rounded-full bg-emerald-600 flex items-center justify-center text-white"><i class="fa-solid fa-users text-3xl"></i></div>`;
+                    }
                 } else if (activeChatData.type === "channel") {
-                    infoAvatar.innerHTML = `<div class="w-full h-full rounded-full bg-amber-600 flex items-center justify-center text-white"><i class="fa-solid fa-bullhorn text-3xl"></i></div>`;
+                    if (activeChatData.photoURL) {
+                        infoAvatar.innerHTML = `<img class="w-full h-full rounded-full object-cover" src="${activeChatData.photoURL}" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="w-full h-full rounded-full bg-amber-600 flex items-center justify-center text-white" style="display:none"><i class="fa-solid fa-bullhorn text-3xl"></i></div>`;
+                    } else {
+                        infoAvatar.innerHTML = `<div class="w-full h-full rounded-full bg-amber-600 flex items-center justify-center text-white"><i class="fa-solid fa-bullhorn text-3xl"></i></div>`;
+                    }
                 } else {
                     infoAvatar.innerHTML = `<div class="w-full h-full rounded-full bg-[#5288c1] flex items-center justify-center font-bold text-white text-3xl">${activeChatData.name.charAt(0).toUpperCase()}</div>`;
+                }
+                
+                const btnChangePhoto = document.getElementById('btn-change-chat-photo');
+                if (isCreator) {
+                    btnChangePhoto.classList.remove('hidden');
+                } else {
+                    btnChangePhoto.classList.add('hidden');
                 }
                 
                 membersBox.classList.remove('hidden');
@@ -3893,10 +3993,14 @@
                         count++;
                         const el = document.createElement('div');
                         el.className = "flex items-center space-x-2 text-xs py-1 animate-fade-in";
-                        el.innerHTML = `
-                            <div class="w-6 h-6 rounded-full bg-[#5288c1] flex items-center justify-center font-bold text-white text-[10px]">${user.displayName.charAt(0).toUpperCase()}</div>
-                            <span class="truncate text-white">${user.displayName}</span>
-                        `;
+                        const memAvatar = document.createElement('div');
+                        memAvatar.className = 'w-6 h-6 shrink-0';
+                        renderAvatar(memAvatar, user.photoURL, user.displayName, 'w-6 h-6');
+                        el.appendChild(memAvatar);
+                        const memName = document.createElement('span');
+                        memName.className = 'truncate text-white';
+                        memName.textContent = user.displayName;
+                        el.appendChild(memName);
                         list.appendChild(el);
                     }
                 });
@@ -4292,11 +4396,24 @@
                     
                     let avatar;
                     if (data.type === 'group') {
-                        avatar = `<div class="w-9 h-9 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-white text-xs"><i class="fa-solid fa-users"></i></div>`;
+                        if (data.photoURL) {
+                            avatar = `<img class="w-9 h-9 rounded-full object-cover shrink-0" src="${data.photoURL}" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="w-9 h-9 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-white text-xs shrink-0" style="display:none"><i class="fa-solid fa-users"></i></div>`;
+                        } else {
+                            avatar = `<div class="w-9 h-9 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-white text-xs shrink-0"><i class="fa-solid fa-users"></i></div>`;
+                        }
                     } else if (data.type === 'channel') {
-                        avatar = `<div class="w-9 h-9 rounded-full bg-amber-600 flex items-center justify-center font-bold text-white text-xs"><i class="fa-solid fa-bullhorn"></i></div>`;
+                        if (data.photoURL) {
+                            avatar = `<img class="w-9 h-9 rounded-full object-cover shrink-0" src="${data.photoURL}" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="w-9 h-9 rounded-full bg-amber-600 flex items-center justify-center font-bold text-white text-xs shrink-0" style="display:none"><i class="fa-solid fa-bullhorn"></i></div>`;
+                        } else {
+                            avatar = `<div class="w-9 h-9 rounded-full bg-amber-600 flex items-center justify-center font-bold text-white text-xs shrink-0"><i class="fa-solid fa-bullhorn"></i></div>`;
+                        }
                     } else {
-                        avatar = `<div class="w-9 h-9 rounded-full bg-violet-600 flex items-center justify-center font-bold text-white text-xs">${data.name ? data.name.charAt(0).toUpperCase() : '?'}</div>`;
+                        const usr = data.userData || {};
+                        if (usr.photoURL) {
+                            avatar = `<img class="w-9 h-9 rounded-full object-cover shrink-0" src="${usr.photoURL}" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="w-9 h-9 rounded-full bg-violet-600 flex items-center justify-center font-bold text-white text-xs shrink-0" style="display:none">${(data.name||'?').charAt(0).toUpperCase()}</div>`;
+                        } else {
+                            avatar = `<div class="w-9 h-9 rounded-full bg-violet-600 flex items-center justify-center font-bold text-white text-xs shrink-0">${(data.name||'?').charAt(0).toUpperCase()}</div>`;
+                        }
                     }
                     let infoText = data.username ? "@" + data.username : (data.type === 'group' ? 'Публичная группа' : 'Публичный канал');
 
@@ -4342,9 +4459,17 @@
                     avatarHTML = `<div class="w-11 h-11 rounded-full bg-[#5288c1] flex items-center justify-center text-white shrink-0 shadow"><i class="fa-solid fa-bookmark text-lg"></i></div>`;
                 } else if (data.type === "group") {
                     const members = data.members?.length || 0;
-                    avatarHTML = `<div class="w-11 h-11 rounded-full bg-emerald-600/80 flex items-center justify-center shrink-0 shadow"><i class="fa-solid fa-users text-white text-base"></i></div>`;
+                    if (data.photoURL) {
+                        avatarHTML = `<img class="w-11 h-11 rounded-full object-cover shrink-0 animate-fade-in shadow" src="${data.photoURL}" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="w-11 h-11 rounded-full bg-emerald-600/80 flex items-center justify-center shrink-0 shadow" style="display:none"><i class="fa-solid fa-users text-white text-base"></i></div>`;
+                    } else {
+                        avatarHTML = `<div class="w-11 h-11 rounded-full bg-emerald-600/80 flex items-center justify-center shrink-0 shadow"><i class="fa-solid fa-users text-white text-base"></i></div>`;
+                    }
                 } else if (data.type === "channel") {
-                    avatarHTML = `<div class="w-11 h-11 rounded-full bg-amber-600/80 flex items-center justify-center shrink-0 shadow"><i class="fa-solid fa-bullhorn text-white text-base"></i></div>`;
+                    if (data.photoURL) {
+                        avatarHTML = `<img class="w-11 h-11 rounded-full object-cover shrink-0 animate-fade-in shadow" src="${data.photoURL}" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="w-11 h-11 rounded-full bg-amber-600/80 flex items-center justify-center shrink-0 shadow" style="display:none"><i class="fa-solid fa-bullhorn text-white text-base"></i></div>`;
+                    } else {
+                        avatarHTML = `<div class="w-11 h-11 rounded-full bg-amber-600/80 flex items-center justify-center shrink-0 shadow"><i class="fa-solid fa-bullhorn text-white text-base"></i></div>`;
+                    }
                 } else if (data.photoURL) {
                     avatarHTML = `<img class="w-11 h-11 rounded-full object-cover shrink-0 animate-fade-in" src="${data.photoURL}">`;
                 } else {
@@ -4516,9 +4641,12 @@
                 headerVerifiedBadge.classList.add('hidden');
             }
 
+            const headerAvatar = document.getElementById('header-avatar');
+
             if (chatData.id === "telegram_service") {
                 activeChatTitle.innerText = "NeoChat";
                 activeChatInfo.innerText = "служебные уведомления";
+                headerAvatar.classList.add('hidden');
                 
                 chatInputArea.classList.add('hidden');
                 channelReadonlyArea.classList.remove('hidden');
@@ -4532,6 +4660,7 @@
             if (chatData.type === "saved") {
                 activeChatTitle.innerText = "Избранное";
                 activeChatInfo.innerHTML = '<span class="text-[#5288c1]">☁️ Облачное хранилище</span>';
+                headerAvatar.classList.add('hidden');
                 chatInputArea.classList.remove('hidden');
                 channelReadonlyArea.classList.add('hidden');
                 document.getElementById('btn-call-user-header').classList.add('hidden');
@@ -4543,6 +4672,8 @@
                 const isOnline = otherUser.online;
                 const statusText = getLastSeenText(otherUser);
                 activeChatInfo.innerHTML = `<span class="${isOnline ? 'text-green-400' : 'text-gray-400'}">${statusText}</span>`;
+                headerAvatar.classList.remove('hidden');
+                renderAvatar(headerAvatar, otherUser.photoURL, otherUser.displayName, 'w-9 h-9');
                 chatInputArea.classList.remove('hidden');
                 channelReadonlyArea.classList.add('hidden');
                 document.getElementById('btn-call-user-header').classList.remove('hidden');
@@ -4551,6 +4682,12 @@
                 activeChatTitle.innerText = chatData.name;
                 const memberCount = chatData.members?.length || 0;
                 activeChatInfo.innerHTML = `<span class="text-emerald-400"><i class="fa-solid fa-users mr-1"></i>${memberCount} участников</span>`;
+                headerAvatar.classList.remove('hidden');
+                if (chatData.photoURL) {
+                    renderAvatar(headerAvatar, chatData.photoURL, chatData.name, 'w-9 h-9');
+                } else {
+                    headerAvatar.innerHTML = `<div class="w-9 h-9 rounded-full bg-emerald-600/80 flex items-center justify-center shrink-0"><i class="fa-solid fa-users text-white text-sm"></i></div>`;
+                }
                 chatInputArea.classList.remove('hidden');
                 channelReadonlyArea.classList.add('hidden');
                 document.getElementById('btn-call-user-header').classList.add('hidden');
@@ -4560,6 +4697,12 @@
                 const subCount = chatData.members?.length || 0;
                 const isCreator = chatData.creatorId === currentUser.uid;
                 activeChatInfo.innerHTML = `<span class="text-amber-400"><i class="fa-solid fa-bullhorn mr-1"></i>${subCount} подписчиков</span>`;
+                headerAvatar.classList.remove('hidden');
+                if (chatData.photoURL) {
+                    renderAvatar(headerAvatar, chatData.photoURL, chatData.name, 'w-9 h-9');
+                } else {
+                    headerAvatar.innerHTML = `<div class="w-9 h-9 rounded-full bg-amber-600/80 flex items-center justify-center shrink-0"><i class="fa-solid fa-bullhorn text-white text-sm"></i></div>`;
+                }
                 if (!isCreator) {
                     chatInputArea.classList.add('hidden');
                     channelReadonlyArea.classList.remove('hidden');
@@ -4573,6 +4716,7 @@
             } else {
                 activeChatTitle.innerText = chatData.name || 'Чат';
                 activeChatInfo.innerText = '';
+                headerAvatar.classList.add('hidden');
                 chatInputArea.classList.remove('hidden');
                 channelReadonlyArea.classList.add('hidden');
                 document.getElementById('btn-call-user-header').classList.add('hidden');
@@ -4635,6 +4779,20 @@
                     statusText.innerHTML = `<span class="text-[10px] text-gray-400 italic">«${escapeHTML(userDoc.customStatus)}»</span>`;
                 } else {
                     statusText.innerHTML = `<span class="text-[10px] ${userDoc?.online ? 'text-green-400' : 'text-gray-400'}">${getLastSeenText(userDoc)}</span>`;
+                }
+            }
+            // Обновляем drawer
+            const drawerImg = document.getElementById('drawer-avatar-img');
+            const drawerLetter = document.getElementById('drawer-avatar-letter');
+            if (drawerImg && drawerLetter) {
+                if (photoURL) {
+                    drawerImg.src = photoURL;
+                    drawerImg.classList.remove('hidden');
+                    drawerLetter.classList.add('hidden');
+                } else {
+                    drawerImg.classList.add('hidden');
+                    drawerLetter.classList.remove('hidden');
+                    drawerLetter.innerText = displayName.charAt(0).toUpperCase();
                 }
             }
         }
@@ -4841,23 +4999,135 @@
             }
         });
 
-        // Загрузка аватарки (через делегирование)
+        // Универсальная отрисовка аватара
+        function renderAvatar(container, photoURL, name, sizeClass, extraClass) {
+            const size = sizeClass || 'w-11 h-11';
+            const cls = extraClass || '';
+            if (photoURL) {
+                container.innerHTML = `<img class="${size} rounded-full object-cover shrink-0 animate-fade-in ${cls}" src="${photoURL}" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="${size} rounded-full bg-[#5288c1] flex items-center justify-center font-bold text-white shrink-0 shadow ${cls}" style="display:none">${(name||'?').charAt(0).toUpperCase()}</div>`;
+            } else {
+                container.innerHTML = `<div class="${size} rounded-full bg-[#5288c1] flex items-center justify-center font-bold text-white shrink-0 shadow ${cls}">${(name||'?').charAt(0).toUpperCase()}</div>`;
+            }
+        }
+
+        // Crop modal state
+        let cropFile = null;
+        let cropTargetUid = null;
+        let cropTargetType = 'user';
+        let cropTargetChatId = null;
+        let cropDragStartX = 0, cropDragStartY = 0;
+        let cropImgStartX = 0, cropImgStartY = 0;
+
+        // Загрузка аватарки — открывает модалку обрезки
         document.body.addEventListener('change', async (e) => {
             const input = e.target;
-            if (!input.matches('#avatar-upload-input, [data-avatar-upload]')) return;
+            if (!input.matches('#avatar-upload-input, [data-avatar-upload], [data-channel-avatar-upload]')) return;
             const file = input.files?.[0];
             if (!file || !currentUser) return;
-            try {
-                showToast('Загрузка...');
-                const storageRef = ref(storage, `avatars/${currentUser.uid}/${Date.now()}_${file.name}`);
-                const uploadResult = await uploadBytes(storageRef, file);
-                const url = await getDownloadURL(uploadResult.ref);
-                await updateDoc(doc(db, "users", currentUser.uid), { photoURL: url });
-                await updateProfile(currentUser, { photoURL: url });
-                loadUserProfileInSettings();
-                updateUserPanel();
-                updateCustomStatusDisplay();
+            if (!file.type.startsWith('image/')) { showToast('Выберите изображение', 'error'); input.value = ''; return; }
+
+            const isChannel = input.matches('[data-channel-avatar-upload]');
+            cropFile = file;
+            if (isChannel && activeChatData) {
+                cropTargetUid = null;
+                cropTargetType = 'chat';
+                cropTargetChatId = activeChatData.id;
+            } else {
+                cropTargetUid = currentUser.uid;
+                cropTargetType = 'user';
+                cropTargetChatId = null;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = document.getElementById('crop-image');
+                img.src = ev.target.result;
+                img.style.top = '0px';
+                img.style.left = '0px';
+                img.style.width = '100%';
+                img.style.height = '100%';
+                document.getElementById('avatar-crop-modal').classList.remove('hidden');
                 input.value = '';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Drag for crop
+        document.addEventListener('mousedown', (e) => {
+            if (!e.target.closest('#crop-container')) return;
+            const img = document.getElementById('crop-image');
+            if (img.style.display === 'none') return;
+            cropDragStartX = e.clientX;
+            cropDragStartY = e.clientY;
+            cropImgStartX = parseInt(img.style.left) || 0;
+            cropImgStartY = parseInt(img.style.top) || 0;
+            const onMove = (ev) => {
+                const rect = document.getElementById('crop-container').getBoundingClientRect();
+                const maxOff = 50;
+                let dx = ev.clientX - cropDragStartX + cropImgStartX;
+                let dy = ev.clientY - cropDragStartY + cropImgStartY;
+                dx = Math.max(-maxOff, Math.min(maxOff, dx));
+                dy = Math.max(-maxOff, Math.min(maxOff, dy));
+                img.style.left = dx + 'px';
+                img.style.top = dy + 'px';
+            };
+            const onUp = () => { document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onUp);
+        });
+
+        // Confirm crop
+        document.getElementById('btn-crop-confirm').addEventListener('click', async () => {
+            const imgEl = document.getElementById('crop-image');
+            const container = document.getElementById('crop-container');
+            const modal = document.getElementById('avatar-crop-modal');
+            modal.classList.add('hidden');
+            if (!cropFile) return;
+            try {
+                showToast('Обработка...');
+                const image = new Image();
+                image.src = imgEl.src;
+                await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; });
+
+                const displaySize = 224;
+                const nw = image.naturalWidth, nh = image.naturalHeight;
+                const scale = Math.max(nw / displaySize, nh / displaySize);
+                const imgDisplayW = nw / scale, imgDisplayH = nh / scale;
+                const dragX = parseInt(imgEl.style.left) || 0;
+                const dragY = parseInt(imgEl.style.top) || 0;
+                const offsetX = (displaySize - imgDisplayW) / 2 + dragX;
+                const offsetY = (displaySize - imgDisplayH) / 2 + dragY;
+                const sx = Math.max(0, -offsetX * scale);
+                const sy = Math.max(0, -offsetY * scale);
+                const cropSize = Math.min(nw - sx, nh - sy, displaySize * scale);
+
+                const canvas = document.createElement('canvas');
+                canvas.width = 256;
+                canvas.height = 256;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(image, sx, sy, cropSize, cropSize, 0, 0, 256, 256);
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+
+                const path = cropTargetType === 'user'
+                    ? `avatars/${cropTargetUid}/${Date.now()}.jpg`
+                    : `chats_avatars/${cropTargetChatId}/${Date.now()}.jpg`;
+                const storageRef = ref(storage, path);
+                const uploadResult = await uploadBytes(storageRef, blob);
+                const url = await getDownloadURL(uploadResult.ref);
+
+                if (cropTargetType === 'user') {
+                    await updateDoc(doc(db, "users", cropTargetUid), { photoURL: url });
+                    await updateProfile(currentUser, { photoURL: url });
+                    loadUserProfileInSettings();
+                    updateUserPanel();
+                } else {
+                    await updateDoc(doc(db, "chats", cropTargetChatId), { photoURL: url });
+                    if (typeof refreshSidebar === 'function') refreshSidebar();
+                    if (typeof setupRightInfoPanel === 'function') setupRightInfoPanel();
+                    if (typeof updateChatHeader === 'function') updateChatHeader();
+                }
+                updateCustomStatusDisplay();
+                cropFile = null;
                 showToast('Аватар обновлён', 'success');
             } catch(e) {
                 showToast(e.message, 'error');
@@ -4913,6 +5183,9 @@
                             avatarLetter.innerText = (data.displayName || "U").charAt(0).toUpperCase();
                         }
                         settingsProfileAvatar.oncontextmenu = (e) => { e.preventDefault(); window.resetAvatar(); };
+
+                        document.getElementById('settings-personal-channel').innerText = data.personalChannel || 'Не указан';
+                        document.getElementById('settings-balance').innerText = (data.balance ?? 0) + ' ₽';
 
                         document.getElementById('privacy-status').value = data.privacyStatus || 'everybody';
 
@@ -5062,6 +5335,7 @@
                     username: isPublic ? username : '',
                     creatorId: currentUser.uid,
                     members: [currentUser.uid],
+                    photoURL: '',
                     createdAt: serverTimestamp(),
                     updatedAt: serverTimestamp(),
                     lastMessage: "Чат создан",
@@ -5124,15 +5398,17 @@
                     const verifyBadge = getVerifyBadgeHTML(usr);
                     const premiumBadge = usr.isPremium ? `<span class="text-violet-400 text-[10px] ml-1"><i class="fa-solid fa-crown"></i></span>` : '';
 
-                    el.innerHTML = `
-                        <div class="w-9 h-9 rounded-full bg-violet-600 flex items-center justify-center font-bold text-white text-xs">
-                            ${usr.displayName ? usr.displayName.charAt(0).toUpperCase() : '?'}
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <h4 class="font-bold text-xs text-white truncate flex items-center">${usr.displayName} ${verifyBadge} ${premiumBadge}</h4>
-                            <p class="text-[10px] text-gray-400 truncate">@${usr.username || 'user'}</p>
-                        </div>
+                    const avatarDiv = document.createElement('div');
+                    avatarDiv.className = 'w-9 h-9 shrink-0';
+                    renderAvatar(avatarDiv, usr.photoURL, usr.displayName, 'w-9 h-9');
+                    el.appendChild(avatarDiv);
+                    const infoDiv = document.createElement('div');
+                    infoDiv.className = 'flex-1 min-w-0';
+                    infoDiv.innerHTML = `
+                        <h4 class="font-bold text-xs text-white truncate flex items-center">${usr.displayName} ${verifyBadge} ${premiumBadge}</h4>
+                        <p class="text-[10px] text-gray-400 truncate">@${usr.username || 'user'}</p>
                     `;
+                    el.appendChild(infoDiv);
                     el.addEventListener('click', () => startDirectChat(usr));
                     contactsList.appendChild(el);
                 });
@@ -5750,7 +6026,7 @@
                     bubble.innerHTML = `
                         ${reactionsPickerHTML}
                         ${forwardHTML}
-                        ${isMine ? '' : `<span class="text-xs font-bold ${nameColorClass} flex items-center leading-tight">${msg.senderName} <span class="ml-1 text-[10px] text-white select-none shrink-0">${statusEmoji}</span></span>`}
+                        ${isMine ? '' : `<div class="flex items-center mb-1"><img class="w-5 h-5 rounded-full object-cover mr-1.5" src="${msgSender.photoURL || ''}" onerror="this.style.display='none'" style="${msgSender.photoURL ? '' : 'display:none'}"><span class="text-xs font-bold ${nameColorClass} flex items-center leading-tight">${msg.senderName} <span class="ml-1 text-[10px] text-white select-none shrink-0">${statusEmoji}</span></span></div>`}
                         ${replyHTML}
                         ${mediaHTML}
                         ${msg.text ? `<p class="break-words select-text">${renderedText}</p>` : ''}
@@ -6410,6 +6686,8 @@
                         privacyStatus: 'everybody',
                         premiumNameColor: '',
                         premiumStatusEmoji: '',
+                        balance: 0,
+                        personalChannel: '',
                         createdAt: serverTimestamp()
                     });
 
