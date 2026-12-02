@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17212b">
+  <meta name="description" content="NeoChat — локальный прототип мессенджера">
+  <title>NeoChat — прототип</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <aside class="sidebar" aria-label="Настройки чата">
+      <header class="brand">
+        <div class="brand-mark" aria-hidden="true">N</div>
+        <div>
+          <h1>NeoChat</h1>
+          <p>Прототип v5.0.0</p>
+        </div>
+      </header>
+
+      <section class="notice" role="note">
+        <strong>Это тестовая версия</strong>
+        <p>Сообщения передаются серверу открытым текстом. Не отправляйте личные данные.</p>
+      </section>
+
+      <form id="connect-form" class="connect-form">
+        <label for="user">Ваше имя</label>
+        <input id="user" name="user" maxlength="32" autocomplete="nickname"
+          placeholder="Например, Alex" required>
+
+        <label for="room">Комната</label>
+        <input id="room" name="room" maxlength="40" value="general"
+          autocomplete="off" required>
+
+        <button class="primary-button" type="submit">Подключиться</button>
+      </form>
+
+      <div class="connection-row">
+        <span id="connection-indicator" class="status-dot" aria-hidden="true"></span>
+        <span id="connection-label" role="status">Не подключено</span>
+      </div>
+      <p class="sidebar-foot">Демо-ретрансляция без аккаунтов и хранения истории.</p>
+    </aside>
+
+    <section class="chat" aria-label="Переписка">
+      <header class="chat-header">
+        <div>
+          <p class="eyebrow">КОМНАТА</p>
+          <h2 id="room-title">Не подключено</h2>
+        </div>
+        <span class="security-badge" title="E2EE не реализовано">
+          <span aria-hidden="true">!</span> Без E2EE
+        </span>
+      </header>
+
+      <ol id="messages" class="messages" aria-live="polite" aria-relevant="additions">
+        <li class="empty-state" id="empty-state">
+          <div class="empty-icon" aria-hidden="true">✦</div>
+          <h3>Добро пожаловать</h3>
+          <p>Введите имя и комнату, чтобы подключиться к локальному прототипу.</p>
+        </li>
+      </ol>
+
+      <form id="message-form" class="composer" autocomplete="off">
+        <label class="sr-only" for="message">Сообщение</label>
+        <input id="message" name="message" maxlength="2000"
+          placeholder="Сначала подключитесь к комнате…" disabled>
+        <button id="send-button" type="submit" disabled aria-label="Отправить сообщение">
+          <span aria-hidden="true">➤</span>
+        </button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
